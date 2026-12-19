@@ -1,7 +1,15 @@
+import os
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-DATABASE_URL = "postgresql://postgres:password@localhost:5432/ai_learning_copilot"
+load_dotenv()  # reads variables from the .env file into the environment
+
+# The connection string (with the DB password) now lives in .env, not in the code
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is not set. Add it to your .env file.")
 
 engine = create_engine(DATABASE_URL)
 
@@ -17,41 +25,11 @@ Base = declarative_base()
 def get_db():
     db = SessionLocal()
 
-    try: 
+    try:
         yield db
 
-    finally: 
+    finally:
         db.close()
-
-        
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 try:
@@ -59,5 +37,3 @@ try:
         print("✅ PostgreSQL Connected Successfully")
 except Exception as e:
     print("❌ Connection Failed:", e)
-
-    

@@ -5,6 +5,8 @@ from app.routers.auth import router as auth_router
 from app.models.chat import Chat
 from app.routers.ai import router as ai_router 
 from fastapi.middleware.cors import CORSMiddleware
+from app.routers import learning_profile
+from app.models.mentor_insight import MentorInsight
 
 Base.metadata.create_all(bind = engine)
 
@@ -13,6 +15,8 @@ app = FastAPI()
 app.include_router(auth_router)
 
 app.include_router(ai_router)
+
+app.include_router(learning_profile.router)
 
 app.add_middleware(
     CORSMiddleware,

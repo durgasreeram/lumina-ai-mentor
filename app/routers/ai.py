@@ -7,7 +7,9 @@ from app.models.chat import Chat
 from app.models.user import User
 from app.services.gemini_service import generate_response
 from app.schemas.chat import ChatResponse
-from sqlalchemy import desc
+
+# Mentor Insight extraction was removed from chat (v4 replaces it with the evidence model).
+# Chat now does one job: get Gemini's answer, save it, return it.
 
 router = APIRouter(
     prefix = "/ai",
@@ -22,22 +24,19 @@ def chat(
 ):
 
     try:
-        ai_response = generate_response(message)    #prompt given, response taken 
+        ai_response = generate_response(message)       #prompt given, response taken 
     
     except Exception:
         raise HTTPException(
-            status_code = 500, 
+            status_code = 503,                          #503 = external service (Gemini) unavailable
             detail = "AI Service Unavailable!"
         )
-
-
 
     chat = Chat(
         user_id = current_user.id,
         prompt = message,
         response = ai_response,
-        #chat_title = message[:50]
-    )                                           #adding the previous chats to db
+    )                                           #adding the chat to db
 
     db.add(chat)
     db.commit()
@@ -75,13 +74,12 @@ def get_chat(
 
         )
         .first()
-    )
+    )    
 
     if not chat: 
         raise HTTPException(
-            status = 404,
+            status_code = 404,                      #was status=404 (wrong keyword -> crashed with 500)
             detail = "Chat not Found"
         )
     
     return chat
-

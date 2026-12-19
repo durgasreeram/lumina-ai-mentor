@@ -1,9 +1,17 @@
+import os
+from dotenv import load_dotenv
 from jose import jwt, JWTError
 from datetime import datetime, timedelta
 
-SECRET_KEY = "password" #wout this jwt token cant be modified 
+load_dotenv()
+
+SECRET_KEY = os.getenv("JWT_SECRET_KEY") #signs tokens; whoever knows it can forge tokens, so it lives in .env
 ALGORITHM = "HS256"  #beginner alg
 ACCESS_TOKEN_EXP_MINUTES = 60 #Token lifetime
+
+if not SECRET_KEY:
+    raise RuntimeError("JWT_SECRET_KEY is not set. Add it to your .env file.")
+
 
 def create_access_token(data: dict):
 
